@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="hi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b8f6a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>In Chat</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f5;--card:#fff;--tx:#14211c;--mu:#6b7a74;--pr:#0b8f6a;--pr2:#097355;--me:#d6f5e7;--bd:#e0e6e3;--soft:#edf9f4;--warn:#fff7ed;--warn-bd:#fed7aa;--danger:#dc2626}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101715;--card:#1a2420;--tx:#e8f0ec;--mu:#8fa39a;--pr:#2bc799;--pr2:#1ea67e;--me:#164a39;--bd:#2a3833;--soft:#133128;--warn:#2a1f14;--warn-bd:#6b4220;--danger:#f87171}}
+:root[data-theme=dark]{--bg:#101715;--card:#1a2420;--tx:#e8f0ec;--mu:#8fa39a;--pr:#2bc799;--pr2:#1ea67e;--me:#164a39;--bd:#2a3833;--soft:#133128;--warn:#2a1f14;--warn-bd:#6b4220;--danger:#f87171}
+html,body{height:100%;margin:0}*{box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,sans-serif}
+#app{max-width:520px;margin:auto;height:100%;display:flex;flex-direction:column}
+header{background:var(--pr);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px;font-weight:600}
+header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.lang,.mode{width:auto;margin:0;padding:4px 6px;border:1px solid rgba(255,255,255,.6);border-radius:6px;color:#fff;background:transparent;font-size:13px}
+header .lang option,header .mode option{color:var(--tx);background:var(--card)}
+main{flex:1;overflow:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
+.card.soft{background:var(--soft);border-color:var(--pr)}
+.card.notice{background:var(--warn);border-color:var(--warn-bd)}
+input,select,textarea{width:100%;padding:10px 12px;margin:5px 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;width:100%;margin-top:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--pr2)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.s{width:auto;padding:6px 10px;margin:0;font-size:13px}.btn.g{background:var(--card);color:var(--pr);border:1px solid var(--pr)}.btn.g:hover{background:var(--soft)}
+.btn.d{background:var(--card);color:var(--danger);border:1px solid var(--danger)}.btn.d:hover{opacity:.85}
+nav{display:flex;background:var(--card);border-top:1px solid var(--bd)}
+nav button{flex:1;padding:10px 4px;border:0;background:none;color:var(--mu);font:inherit;font-size:12px;cursor:pointer}
+nav button.on{color:var(--pr);font-weight:700}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border-bottom:0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--pr);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.av.st{outline:3px solid var(--pr);outline-offset:2px}
+.mu{color:var(--mu);font-size:12px}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.m{max-width:82%;padding:8px 11px;border-radius:12px;background:var(--card);border:1px solid var(--bd);align-self:flex-start;word-break:break-word}
+.m.me{background:var(--me);align-self:flex-end}.m img{max-width:100%;border-radius:8px;display:block}
+.bar{display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid var(--bd);align-items:center}
+.bar input{margin:0;flex:1}.bar button{border:0;background:none;font-size:21px;color:var(--pr);cursor:pointer}
+.qr{background:#fff;padding:12px;display:inline-block;border-radius:10px}
+.qr-reader video{width:100%;border-radius:10px}
+.chips{display:flex;gap:6px;overflow:auto;padding:6px 8px}.chips span{white-space:nowrap;border:1px solid var(--pr);color:var(--pr);border-radius:16px;padding:3px 10px;font-size:13px;cursor:pointer}
+.badge{display:inline-block;background:#e5e7eb;color:#374151;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:600}.badge.blue{background:#dbeafe;color:#1d4ed8}
+.c{text-align:center}
+.dropzone{border:2px dashed var(--pr);border-radius:14px;padding:22px 14px;text-align:center;background:var(--soft);cursor:pointer;transition:transform .12s ease,border-color .12s ease}
+.dropzone.drag{transform:scale(1.01);border-style:solid}
+.prog{width:100%;height:8px;background:var(--bd);border-radius:999px;overflow:hidden;margin:8px 0}
+.prog>div{height:100%;background:var(--pr);width:0%;transition:width .15s linear}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.pill{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.pill.on{border-color:var(--pr);background:var(--soft);color:var(--pr);font-weight:600}
+.flex-gap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drop-preview{max-width:100%;max-height:180px;border-radius:10px;object-fit:contain;margin:8px auto;display:block}
+.att-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.att-pdf{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.05);font-weight:600}
+:root[data-theme=dark] .att-pdf{background:rgba(255,255,255,.07)}
+.viewer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;display:flex;align-items:center;justify-content:center;padding:10px}
+.viewer-modal{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:680px;height:90vh;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.viewer-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.viewer-head b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer-meta{padding:8px 14px;background:var(--soft);border-bottom:1px solid var(--bd);font-size:13px}
+.viewer-body{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:10px;background:var(--bg)}
+.viewer-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.viewer-body iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.viewer-foot{padding:10px 14px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;background:var(--card)}
+.viewer-dl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--bd)}
+#print-stage{display:none}
+@media print{
+ body.printing-file{background:#fff!important;margin:0!important;padding:0!important}
+ body.printing-file #app,body.printing-file .viewer-backdrop{display:none!important}
+ body.printing-file #print-stage{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:100vh;padding:0;margin:0}
+ body.printing-file #print-stage img{max-width:100%;max-height:98vh;object-fit:contain;display:block;margin:auto}
+}
+</style></head><body><div id="app"></div>
+<script src="/socket.io/socket.io.js"></script><script src="/vendor/html5-qrcode.min.js"></script>
+<script>
+const $=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const A=document.getElementById('app'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ini=n=>esc((String(n||'u').replace(/^@/,'')[0]||'?').toUpperCase());
+const tm=t=>new Date(t).toLocaleTimeString(lang==='en'?'en':'hi',{hour:'2-digit',minute:'2-digit'});
+const fmtSize=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
+const fmtLeft=ms=>{const diff=ms-Date.now();if(diff<=0)return tr('समय समाप्त');const m=Math.ceil(diff/60000);if(m<60)return m+(lang==='en'?'m left':' मि शेष');const h=Math.floor(m/60),rm=m%60;return h+(lang==='en'?'h ':' घं ')+(rm?rm+(lang==='en'?'m':' मि'):'')};
+
+const en={
+ 'In Chat — रजिस्टर':'In Chat — Sign up','In Chat — लॉगिन':'In Chat — Log in',
+ '💬 चैट':'💬 Chats','🟢 स्टेटस':'🟢 Status','🏪 मेरी दुकान':'🏪 My Shop','⭐ फॉलोइंग':'⭐ Following','👤 प्रोफ़ाइल':'👤 Profile',
+ 'रजिस्टर':'Sign up','लॉगिन':'Log in','यूज़रनेम (a-z 0-9 -)':'Username (a-z 0-9 -)','यूज़रनेम':'Username',
+ 'मोबाइल नंबर (केवल दुकान OTP के लिए)':'Mobile number (shop OTP only)',
+ 'पासवर्ड':'Password','पासवर्ड (कम से कम 6 अक्षर)':'Password (at least 6 chars)',
+ 'सेव करें':'Create account','खोलें':'Log in','पहले से खाता है? लॉगिन':'Already have an account? Log in',
+ 'नया खाता बनाएँ':'Create an account','बिना नंबर के यूज़रनेम खाता':'Username-only account (no phone)',
+ 'दुकानदार खाता बनाएँ':'Create a shop account','ग्राहक / प्राइवेट चैट खाता':'Customer / private chat account',
+ 'मैं दुकानदार हूँ':'I am a shop owner','मैं ग्राहक हूँ':'I am a customer',
+ 'गड़बड़ हुई':'Something went wrong','अपलोड नहीं हुआ':'Upload failed',
+ 'दुकान का यूज़रनेम':'Shop username','दुकान खोलें':'Open shop','तुरंत फ़ाइल भेजें':'Instant file drop',
+ '📷 QR कोड स्कैन करें':'📷 Scan QR code','स्कैन बंद करें':'Stop scanning','कैमरा शुरू हो रहा है…':'Starting camera…',
+ 'दुकान का QR कोड कैमरे के सामने रखें।':'Point the camera at the shop QR code.','स्कैन बंद किया गया':'Scanner stopped',
+ 'कैमरा बंद नहीं हुआ: ':'Could not stop camera: ','कैमरा शुरू नहीं हुआ: ':'Could not start camera: ',
+ 'दुकान ढूँढ रहे हैं…':'Finding shop…','यह In Chat का मान्य QR कोड नहीं है':'This is not a valid In Chat QR code',
+ 'अभी कोई चैट नहीं।':'No chats yet.','अभी कोई चैट नहीं':'No chats yet',
+ 'फॉलो कर रहे हैं (हटाएँ)':'Following (remove)','➕ फॉलो करें':'➕ Follow','🛒 ऑर्डर करें':'🛒 Place order',
+ 'क्या चाहिए? (नाम और मात्रा)':'What do you need? (item and quantity)',
+ 'नमस्ते':'Hello','रेट क्या है?':'What is the price?','आज डिलीवरी हो जाएगी?':'Can it be delivered today?',
+ 'नमस्ते! बताइए क्या चाहिए?':'Hello! What can I help you with?','ऑर्डर तैयार है ✅':'Your order is ready ✅','पेमेंट कर दें 🙏':'Please make the payment 🙏',
+ 'बिज़नेस संदेश':'Private message','टाइप कर रहे हैं…':'Typing…','स्कैन':'Scan',
+ '🖨 QR प्रिंट करें':'🖨 Print QR code','लिंक कॉपी करें':'Copy link','कॉपी हो गया!':'Copied!',
+ 'काउंटर पर लगाएँ — ग्राहक स्कैन करके चैट या फ़ाइल भेज सकेंगे':'Display at your counter — customers can scan to send files or chat',
+ 'नया स्टेटस':'New status','ऑफ़र / सूचना':'Offer / announcement','पोस्ट करें':'Post',
+ '🟢 स्टेटस (24 घंटे)':'🟢 Status (24 hours)','अभी कोई स्टेटस नहीं (दुकानों को फॉलो करें)':'No status updates yet (follow shops)',
+ 'कोई दुकान फॉलो नहीं की':'You are not following any shops',
+ 'दुकानदार':'Shop owner','ग्राहक':'Customer','लॉग आउट':'Log out','गलत पासवर्ड':'Incorrect password',
+ 'जानकारी सही नहीं':'Please check your details','दुकान नहीं मिली':'Shop not found','लॉगिन करें':'Please log in',
+ 'तैयार':'Ready','भेजा गया':'Shipped','डिलीवर हुआ':'Delivered','स्कैन नहीं मिला':'No QR code found',
+ 'Basic - Identity not checked':'Basic - Identity not checked',
+ 'फ़ोन OTP सत्यापन पूरा करें':'Complete phone OTP verification',
+ 'OTP सर्वर कंसोल पर भेजा गया है (केवल development mode)':'OTP was written to the server console (development mode only)',
+ '10 अंकों का मोबाइल नंबर (दिखाया नहीं जाएगा)':'10-digit mobile number (never shown publicly)',
+ 'OTP कोड':'OTP code','OTP सत्यापित करें':'Verify OTP','नया OTP भेजें':'Send a new OTP',
+ 'फ़ोन सत्यापित':'Phone verified','फ़ोन सत्यापन लंबित':'Phone verification pending',
+ 'Basic स्तर पर स्टेटस बंद है':'Status is disabled on Basic',
+ 'इस दुकान का फ़ोन सत्यापित नहीं है; चैट उपलब्ध नहीं है':'This shop has not verified its phone; full chat is unavailable',
+ 'पहले फ़ोन OTP सत्यापन पूरा करें':'Complete phone OTP verification first',
+ 'Basic स्तर पर स्टेटस उपलब्ध नहीं है':'Status is unavailable on Basic',
+ 'Basic स्तर पर ब्रॉडकास्ट उपलब्ध नहीं है':'Broadcast is unavailable on Basic',
+ 'OTP सही नहीं है':'Incorrect OTP','OTP की समय-सीमा समाप्त हो गई है; नया OTP लें':'OTP expired; request a new one',
+ 'OTP अभी भेजा गया है; 60 सेकंड बाद दोबारा कोशिश करें':'OTP was just sent; try again in 60 seconds',
+ 'दुकानदार मोड आवश्यक है':'Shop mode is required','दुकानदार खाता आवश्यक है':'A shop-owner account is required',
+ 'दुकानदार मोड':'Shop mode','ग्राहक मोड':'Customer mode',
+ 'Verified - GST and shop checked':'Verified - GST and shop checked',
+ 'Level 2 verification':'Level 2 verification',
+ 'GST सत्यापन':'GST verification','GSTIN दर्ज करें':'Enter GSTIN','GSTIN जाँचें':'Verify GSTIN',
+ 'दुकान फोटो और लोकेशन अपलोड करें':'Upload shop photo and location',
+ 'GST सत्यापन पूरा':'GST verified','दुकान फोटो अपलोड हो गई':'Geotagged shop photo uploaded',
+ 'लेवल 2 पाने के लिए GSTIN और जियोटैग्ड दुकान फोटो दोनों सत्यापित करें':'Submit a GSTIN and a geotagged shop photo to reach Level 2',
+ 'फोटो अपलोड के समय लोकेशन अनुमति दें':'Allow location access when uploading the photo',
+ 'GST में दर्ज नाम दुकान के नाम से मेल नहीं खाता':'The registered GST name does not match the shop name',
+ 'GSTIN का प्रारूप सही नहीं है':'Invalid GSTIN format',
+ 'GST सत्यापन के लिए GST_VERIFY_URL provider कॉन्फ़िगर करें':'Configure a GST provider using GST_VERIFY_URL',
+ 'GST provider URL कॉन्फ़िगरेशन अमान्य है':'GST provider URL is invalid',
+ 'GST provider को HTTPS पर कॉन्फ़िगर करें':'Configure the GST provider over HTTPS',
+ 'GST provider से संपर्क नहीं हो पाया':'Could not reach the GST provider',
+ 'GST provider ने सत्यापन पूरा नहीं किया':'The GST provider could not verify this GSTIN',
+ 'GST provider का जवाब पढ़ा नहीं जा सका':'Could not read the GST provider response',
+ 'GSTIN सक्रिय/मान्य नहीं है या provider का जवाब अमान्य है':'GSTIN is inactive or the provider response is invalid',
+ 'मान्य JPEG, PNG या WebP दुकान फोटो अपलोड करें':'Upload a valid JPEG, PNG, or WebP shop photo',
+ 'फोटो अपलोड के समय की लोकेशन मान्य नहीं है':'The location captured at upload time is invalid',
+ 'केवल JPEG, PNG या WebP फोटो स्वीकार हैं':'Only JPEG, PNG, or WebP photos are accepted',
+ 'इस दुकान की 200 ग्राहकों की सीमा पूरी हो गई है':'This shop has reached its 200-customer limit',
+ 'इस दुकान की 20 ग्राहकों की सीमा पूरी हो गई है':'This shop has reached its 20-customer limit',
+ 'इस verification level पर ब्रॉडकास्ट उपलब्ध नहीं है':'Broadcast is unavailable at this verification level',
+ 'यह यूज़रनेम पहले से लिया जा चुका है':'This username is already taken',
+ 'यूज़रनेम (3-20 अक्षर a-z, 0-9, -, _) और कम से कम 6 अक्षर का पासवर्ड डालें':'Enter a username (3-20 chars a-z, 0-9, -, _) and at least 6-char password',
+ 'केवल फोटो (JPG, PNG, WebP) या PDF फ़ाइल स्वीकार है':'Only photos (JPG, PNG, WebP) or PDF files are accepted',
+ 'फ़ाइल 25 MB से बड़ी है; कृपया छोटी फ़ाइल चुनें':'File exceeds 25 MB; please choose a smaller file',
+ 'प्राइवेट फ़ाइल भेजें':'Private File Drop',
+ 'बिना ऐप डाउनलोड और बिना मोबाइल नंबर के तुरंत फोटो या PDF भेजें।':'Send a photo or PDF immediately — no app download or phone number required.',
+ 'फ़ोटो या PDF यहाँ चुनें / खींचें':'Tap or drop a Photo or PDF here',
+ 'अधिकतम 25 MB · JPG, PNG, WebP, PDF':'Max 25 MB · JPG, PNG, WebP, PDF',
+ 'आपका यूज़रनेम (वैकल्पिक — खाली छोड़ने पर गुमनाम रहेगा)':'Your @username (optional — anonymous if blank)',
+ 'प्रिंट नोट (वैकल्पिक: जैसे 2 कॉपी, कलर, A4)':'Print note (optional: e.g. 2 copies, color, A4)',
+ 'प्राइवेसी ऑटो-डिलीट समय:':'Privacy auto-delete:',
+ '15 मिनट':'15 min','1 घंटा':'1 hour','24 घंटे':'24 hours','प्रिंट के बाद तुरंत डिलीट':'Delete right after print','प्रिंट/डाउनलोड के बाद तुरंत डिलीट':'Delete right after print',
+ 'प्राइवेट तरीके से भेजें':'Send Privately Now',
+ 'अपलोड हो रहा है…':'Uploading…',
+ 'फ़ाइल सुरक्षित रूप से पहुँच गई!':'File delivered privately!',
+ 'ड्रॉप कोड: ':'Drop code: ',
+ 'प्रिंट के बाद अपने-आप हट जाएगी':'Will auto-delete right after print','डाउनलोड के बाद अपने-आप हट जाएगी':'Will auto-delete right after print',
+ 'अभी हटाएँ (Delete Now)':'Delete File Now',
+ 'हटाई जा चुकी है':'Deleted from server',
+ 'एक और फ़ाइल भेजें':'Send Another File',
+ 'अगली बार और तेज़ भेजें? In Chat ऐप आज़माएँ':'Faster next time? Try the In Chat app',
+ 'बिना फ़ोन नंबर के तेज़ रिपीट सेंडिंग और सिर्फ़ यूज़रनेम वाली प्राइवेट चैट पाएँ।':'Get faster repeat sending and username-only private chat — zero phone numbers exposed.',
+ 'वापसी पर स्वागत है! अपना @username सेव करें या ऐप पाएँ':'Welcome back! Save your @username or get the app',
+ 'ऐप इंस्टॉल / डाउनलोड करें':'Get / Install App',
+ 'यूज़रनेम प्राइवेट चैट खोलें':'Open Username Chat',
+ 'अभी छोड़ें / बाद में':'Skip / Later',
+ 'दोबारा न पूछें':'Don\'t ask again',
+ 'अपना पसंदीदा @username सेव करें':'Save your preferred @username',
+ 'सेव':'Save',
+ 'छोड़ें':'Skip',
+ 'ब्राउज़र के मेनू से "Add to Home Screen" या "Install App" चुनें। कोई फ़ोन नंबर या ईमेल जरूरी नहीं!':'Use your browser menu -> "Add to Home Screen" or "Install App". No phone or email required!',
+ '📥 QR फ़ाइल इनबॉक्स':'📥 QR File Inbox',
+ 'अभी कोई QR फ़ाइल नहीं आई है।':'No QR files received yet.',
+ 'देखें':'View','प्रिंट करें':'Print','प्रिंट':'Print','प्रिंट तैयार हो रहा है…':'Preparing print…','हटाएँ':'Delete',
+ 'चैट में फ़ाइल ऑटो-डिलीट:':'Chat file auto-delete:',
+ 'कोई सीमा नहीं':'Keep','बायो / जानकारी (वैकल्पिक)':'About / note (optional)','बायो सेव करें':'Save bio',
+ 'समय समाप्त':'Expired',
+ 'यूज़रनेम चैट व लॉगिन':'Username Chat & Login',
+ 'सिर्फ़ यूज़रनेम दिखता है · कोई फ़ोन नंबर या ईमेल सार्वजनिक नहीं होता':'Username-only privacy · phone & email are never shown',
+ 'फ़ाइल 25 MB से कम होनी चाहिए':'File must be under 25 MB',
+ 'कृपया पहले फोटो या PDF चुनें':'Please choose a photo or PDF first',
+ 'एक बार प्रिंट होने पर अपने-आप डिलीट होगी':'Auto-deletes right after print','एक बार डाउनलोड होने पर अपने-आप डिलीट होगी':'Auto-deletes right after print',
+ 'फ़ाइल क्लाउड सर्वर पर सुरक्षित है (प्रिंट के लिए डाउनलोड ज़रूरी नहीं)':'Stored on cloud server (no download needed to print)',
+ 'केवल ज़रूरी फ़ाइल हो तभी डाउनलोड करें:':'Download only if important:',
+ '⬇ ज़रूरी फ़ाइल डाउनलोड करें':'⬇ Download Important File',
+ 'नए टैब में खोलें / प्रिंट करें':'Open in new tab / Print',
+ 'इस ब्राउज़र में सीधा बैकग्राउंड PDF प्रिंट उपलब्ध नहीं है — नीचे "नए टैब में खोलें / प्रिंट करें" दबाएँ।':'Direct background PDF printing is unavailable in this browser — tap "Open in new tab / Print" below.',
+ 'फ़ाइल हटाएँ?':'Delete this file from server?',
+ 'QR ड्रॉप पेज टेस्ट करें':'Preview QR drop page',
+ 'यूज़रनेम या पासवर्ड गलत है':'Wrong username or password',
+ 'बहुत ज़्यादा कोशिशें हुईं; थोड़ी देर बाद दोबारा कोशिश करें':'Too many attempts; please try again in a little while',
+ 'यह फ़ाइल प्रकार स्वीकार नहीं (फोटो, वीडियो, ऑडियो या PDF भेजें)':'This file type is not allowed (send a photo, video, audio or PDF)',
+ 'इस दुकान का इनबॉक्स अभी भरा है; थोड़ी देर बाद कोशिश करें':"This shop's inbox is full right now; try again later",
+ 'फ़ाइल का लिंक मान्य नहीं':'Invalid file link',
+ 'संदेश खाली है':'Message is empty',
+ 'मोबाइल नंबर से लॉगिन':'Log in with mobile number',
+ 'आपका नंबर सिर्फ़ पहचान के लिए है और किसी को दिखाया नहीं जाता। सबको सिर्फ़ आपका यूज़रनेम दिखता है।':'Your number is only for identity and is never shown to anyone. Everyone sees only your username.',
+ '10 अंकों का मोबाइल नंबर':'10-digit mobile number','OTP भेजें':'Send OTP','OTP डालें':'Enter OTP',
+ '6 अंकों का OTP आपके नंबर ••••':'A 6-digit OTP was sent to your number ••••',' पर भेजा गया है।':'.',
+ 'सत्यापित करें':'Verify','दोबारा OTP भेजें':'Resend OTP','नंबर बदलें':'Change number','नया OTP भेजा गया':'New OTP sent',
+ 'सही 10 अंकों का मोबाइल नंबर डालें':'Enter a valid 10-digit mobile number','6 अंकों का OTP डालें':'Enter the 6-digit OTP',
+ 'अपना यूज़रनेम चुनें':'Choose your username',
+ 'यही नाम सबको दिखेगा। a-z, 0-9, - और _ (3 से 20 अक्षर)। हर यूज़रनेम सिर्फ़ एक व्यक्ति का होता है।':'This name is what everyone sees. a-z, 0-9, - and _ (3 to 20 characters). Each username belongs to one person only.',
+ 'जैसे rahul99':'e.g. rahul99','यही नाम रखें':'Use this name','उपलब्ध है':'is available',
+ '3-20 अक्षर: a-z, 0-9, - और _':'3-20 characters: a-z, 0-9, - and _',
+ 'यह यूज़रनेम पहले से किसी और का है':'This username is already taken',
+ 'यह यूज़रनेम इस्तेमाल नहीं हो सकता':'This username cannot be used',
+ 'OTP सही नहीं है':'Incorrect OTP','OTP की समय-सीमा समाप्त हो गई है; नया OTP लें':'OTP expired; request a new one',
+ 'OTP अभी भेजा गया है; 60 सेकंड बाद दोबारा कोशिश करें':'OTP was just sent; try again after 60 seconds',
+ 'यूज़रनेम महीने में एक बार ही बदला जा सकता है':'Username can be changed only once a month',
+ 'यूज़रनेम बदलें':'Change username','सेव':'Save','ब्लॉक करें':'Block','अनब्लॉक करें':'Unblock','ब्लॉक किए गए यूज़र':'Blocked users','कोई यूज़र ब्लॉक नहीं है':'No blocked users',
+ 'इस यूज़र को ब्लॉक करें? वह आपको संदेश या फ़ाइल नहीं भेज पाएगा।':'Block this user? They will not be able to send you messages or files.',
+ 'आपने इस यूज़र को ब्लॉक किया है। संदेश और फ़ाइल भेजने के लिए पहले अनब्लॉक करें।':'You have blocked this user. Unblock to send messages or files.',
+ 'पहले इस यूज़र को अनब्लॉक करें':'Unblock this user first','संदेश भेजा नहीं जा सका':'Message could not be sent','फ़ाइल भेजी नहीं जा सकी':'File could not be sent',
+ 'फ़ाइल अपने-आप डिलीट (अधिकतम 1 घंटा):':'File auto-delete (max 1 hour):','अधिकतम 1 घंटा':'max 1 hour','📱 मेरा QR':'📱 My QR','चैट खोलें':'Open chat','फ़ाइल भेजें':'Send file','संदेश लिखें':'Write a message',
+ 'यूज़रनेम (जिससे चैट या फ़ाइल शेयर करनी है)':'Username (to chat or share files with)','यूज़रनेम डालें':'Enter a username','यूज़र ढूँढ रहे हैं…':'Finding user…',
+ 'यह आपका ही यूज़रनेम है':'This is your own username','यह यूज़रनेम नहीं मिला':'Username not found','किसी का QR कोड कैमरे के सामने रखें।':'Point the camera at a QR code.',
+ 'ठीक है 👍':'OK 👍','धन्यवाद 🙏':'Thank you 🙏','यह QR किसी को दिखाएँ या प्रिंट करके लगाएँ — स्कैन करने वाला बिना ऐप के आपको फ़ोटो/PDF भेज सकता है':'Show or print this QR — anyone who scans it can send you a photo/PDF without installing the app','इनका फ़ाइल इनबॉक्स अभी भरा है; थोड़ी देर बाद कोशिश करें':'Their file inbox is full right now; try again later','चैट सही नहीं है':'Invalid chat','यह यूज़र नहीं मिला':'User not found','बहुत तेज़ संदेश; थोड़ी देर रुकें':'Too many messages; wait a moment',
+ 'अपना अकाउंट चुनें':'Choose your account','इस नंबर पर ये अकाउंट मिले हैं।':'These accounts were found for this number.',
+ 'नया अकाउंट बनाएँ':'Create new account','इस नंबर पर अकाउंट की अधिकतम सीमा पूरी हो गई है।':'This number has reached the maximum number of accounts.',
+ 'अपना पासवर्ड डालें':'Enter your password','पासवर्ड':'Password','लॉगिन':'Log in','पासवर्ड भूल गए?':'Forgot password?','दूसरा अकाउंट चुनें':'Choose another account',
+ 'नया पासवर्ड चुनें':'Choose a new password','कम से कम 6 अक्षर; आसान पासवर्ड (जैसे 123456) नहीं चलेंगे':'At least 6 characters; easy passwords (like 123456) are not allowed',
+ 'नया पासवर्ड':'New password','नया पासवर्ड दोबारा':'Repeat new password','पासवर्ड बदलें':'Change password','वापस':'Back',
+ 'दोनों पासवर्ड एक जैसे नहीं हैं':'The two passwords do not match','पासवर्ड बदल गया। अब नए पासवर्ड से लॉगिन करें।':'Password changed. Now log in with the new password.',
+ 'नया अकाउंट':'New account','ग्राहक':'Customer','दुकानदार':'Shop owner','पासवर्ड (यूनिक कोड)':'Password (your unique code)','पासवर्ड दोबारा':'Repeat password','अकाउंट बनाएँ':'Create account',
+ 'पासवर्ड गलत है':'Wrong password','यह अकाउंट इस नंबर पर नहीं है':'This account does not belong to this number',
+ 'पासवर्ड कम से कम 6 अक्षर का रखें':'Password must be at least 6 characters','यह पासवर्ड बहुत आसान है; कोई और चुनें':'This password is too easy; choose another'
+};
+
+let lang=localStorage.getItem('lang')||'hi';
+const tr=text=>lang==='en'?(en[text]||text):text;
+document.documentElement.lang=lang==='en'?'en':'hi';
+
+const scanPath=(location.pathname.match(/^\/s\/([A-Za-z0-9_-]{3,20})\/?$/)||[])[1];
+let T=localStorage.getItem('t'),me=null,sock=null,tab='chats',cur=null,hash=(scanPath||location.hash.slice(1)).toLowerCase(),onMsg=null,onTyp=null,onDropEvent=null,closeQrScanner=async()=>{};
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
+// Visit & upload tracking for soft gradual prompt
+if(!sessionStorage.getItem('inchat_visit_counted')){
+ sessionStorage.setItem('inchat_visit_counted','1');
+ localStorage.setItem('inchat_visits',String((Number(localStorage.getItem('inchat_visits'))||0)+1));
+}
+const getVisits=()=>Number(localStorage.getItem('inchat_visits'))||1;
+const getUploadCount=()=>Number(localStorage.getItem('inchat_uploads'))||0;
+const getPrefUsername=()=>localStorage.getItem('inchat_pref_username')||'';
+const setPrefUsername=u=>{if(u)localStorage.setItem('inchat_pref_username',u.toLowerCase().replace(/^@/,''))};
+const isNeverAsk=()=>localStorage.getItem('inchat_never_ask')==='1';
+
+async function api(p,m='GET',b){
+ const headers={'Content-Type':'application/json'};
+ if(T)headers.Authorization='Bearer '+T;
+ const r=await fetch(p,{method:m,headers,body:b?JSON.stringify(b):undefined});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(tr(j.e||'गड़बड़ हुई'));
+ return j;
+}
+
+async function upload(file,expiresMinutes=''){
+ const f=new FormData();
+ f.append('f',file);
+ if(expiresMinutes)f.append('expiresMinutes',expiresMinutes);
+ const r=await fetch('/upload',{method:'POST',headers:{Authorization:'Bearer '+T},body:f});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(tr(j.e||'अपलोड नहीं हुआ'));
+ return j;
+}
+
+function normalizePrintBlob(blob,isPdf){
+ if(!isPdf)return blob;
+ return blob.type==='application/pdf'?blob:new Blob([blob],{type:'application/pdf'});
+}
+
+function ensurePrintStage(){
+ let st=document.getElementById('print-stage');
+ if(!st){st=document.createElement('div');st.id='print-stage';document.body.append(st)}
+ return st;
+}
+
+async function printBlobDirect(blob,{isPdf,onFallback}={}){
+ const printBlob=normalizePrintBlob(blob,isPdf);
+ if(isPdf){
+  if(navigator.pdfViewerEnabled===false){onFallback&&onFallback(printBlob);return}
+  document.getElementById('print-pdf-frame')?.remove();
+  const url=URL.createObjectURL(printBlob);
+  const frame=document.createElement('iframe');
+  frame.id='print-pdf-frame';
+  frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+  frame.onload=()=>{
+   setTimeout(()=>{
+    try{
+     frame.contentWindow.focus();
+     frame.contentWindow.print();
+     setTimeout(()=>URL.revokeObjectURL(url),120000);
+    }catch{
+     frame.remove();
+     URL.revokeObjectURL(url);
+     onFallback&&onFallback(printBlob);
+    }
+   },250);
+  };
+  frame.src=url;
+  document.body.append(frame);
+  return;
+ }
+ const stage=ensurePrintStage();
+ const url=URL.createObjectURL(printBlob);
+ stage.innerHTML='';
+ const img=document.createElement('img');
+ img.alt='Print preview';
+ stage.append(img);
+ await new Promise((res,rej)=>{
+  img.onload=res;
+  img.onerror=()=>rej(Error(tr('गड़बड़ हुई')));
+  img.src=url;
+ });
+ if(img.decode)await img.decode().catch(()=>{});
+ let cleaned=false;
+ const cleanup=()=>{
+  if(cleaned)return;cleaned=true;
+  document.body.classList.remove('printing-file');
+  stage.innerHTML='';
+  URL.revokeObjectURL(url);
+  window.removeEventListener('afterprint',cleanup);
+ };
+ window.addEventListener('afterprint',cleanup);
+ document.body.classList.add('printing-file');
+ window.print();
+ setTimeout(cleanup,60000);
+}
+
+async function openFileViewer({fileName,subtitle='',note='',expiryText='',isPdf=false,blob=null,fetchBlob,onPrinted,onDelete}){
+ const rawBlob=blob||(await fetchBlob());
+ const viewBlob=normalizePrintBlob(rawBlob,isPdf);
+ const url=URL.createObjectURL(viewBlob);
+ let consumed=false;
+ const markConsumed=async()=>{
+  if(consumed||!onPrinted)return;
+  consumed=true;
+  try{await onPrinted()}catch{}
+ };
+ const bd=$(`<div class=viewer-backdrop>
+  <div class=viewer-modal role=dialog aria-modal=true>
+   <div class=viewer-head>
+    <span>${isPdf?'📄':'🖼️'}</span>
+    <b>${esc(fileName)}</b>
+    ${subtitle?`<span class=mu>${esc(subtitle)}</span>`:''}
+    <button id=vw-close class="btn s g" aria-label="Close">✕</button>
+   </div>
+   <div class=viewer-meta>
+    <div>☁️ ${tr('फ़ाइल क्लाउड सर्वर पर सुरक्षित है (प्रिंट के लिए डाउनलोड ज़रूरी नहीं)')}${expiryText?' · ⏱ '+esc(expiryText):''}</div>
+    ${note?`<div style="margin-top:4px;font-weight:600">📝 ${esc(note)}</div>`:''}
+   </div>
+   <div class=viewer-body id=vw-body></div>
+   <div class=viewer-foot>
+    <div class=flex-gap>
+     <button class=btn id=vw-print style="flex:1;margin-top:0">🖨 ${tr('प्रिंट करें')}</button>
+     ${onDelete?`<button class="btn s d" id=vw-del>🗑 ${tr('हटाएँ')}</button>`:''}
+    </div>
+    <div class=viewer-dl-row>
+     <span class=mu>${tr('केवल ज़रूरी फ़ाइल हो तभी डाउनलोड करें:')}</span>
+     <button class="btn s g" id=vw-dl>${tr('⬇ ज़रूरी फ़ाइल डाउनलोड करें')}</button>
+    </div>
+   </div>
+  </div>
+ </div>`);
+ const body=bd.querySelector('#vw-body');
+ if(isPdf){
+  if(navigator.pdfViewerEnabled===false){
+   const box=$(`<div class="card c" style="max-width:380px">
+    <div style="font-size:28px;margin-bottom:6px">📄</div>
+    <div style="font-weight:600;margin-bottom:6px">${esc(fileName)}</div>
+    <div class=mu style="margin-bottom:10px">${tr('इस ब्राउज़र में सीधा बैकग्राउंड PDF प्रिंट उपलब्ध नहीं है — नीचे "नए टैब में खोलें / प्रिंट करें" दबाएँ।')}</div>
+    <button class=btn id=vw-tab>🖨 ${tr('नए टैब में खोलें / प्रिंट करें')}</button>
+   </div>`);
+   box.querySelector('#vw-tab').onclick=async()=>{window.open(url,'_blank');await markConsumed()};
+   body.append(box);
+  }else{
+   const ifr=document.createElement('iframe');
+   ifr.src=url+'#toolbar=0&navpanes=0';
+   body.append(ifr);
+  }
+ }else{
+  const img=document.createElement('img');
+  img.src=url;img.alt=fileName;
+  body.append(img);
+ }
+ const close=()=>{bd.remove();URL.revokeObjectURL(url)};
+ bd.querySelector('#vw-close').onclick=close;
+ bd.onclick=e=>{if(e.target===bd)close()};
+ const printBtn=bd.querySelector('#vw-print');
+ printBtn.onclick=async()=>{
+  printBtn.disabled=true;
+  try{
+   await printBlobDirect(viewBlob,{isPdf,onFallback:()=>{window.open(url,'_blank')}});
+   await markConsumed();
+  }catch(e){alert(e.message)}
+  finally{printBtn.disabled=false}
+ };
+ bd.querySelector('#vw-dl').onclick=async()=>{
+  const a=document.createElement('a');
+  a.href=url;a.download=fileName;a.click();
+  await markConsumed();
+ };
+ const delBtn=bd.querySelector('#vw-del');
+ if(delBtn)delBtn.onclick=async()=>{
+  if(!confirm(tr('फ़ाइल हटाएँ?')))return;
+  delBtn.disabled=true;
+  try{await onDelete();close()}catch(e){alert(e.message);delBtn.disabled=false}
+ };
+ document.body.append(bd);
+}
+
+function shell(title,body,nav,back){
+ A.innerHTML='';
+  A.append($(`<header>${back?'<button id=bk aria-label="Back">←</button>':''}<b>${esc(tr(title))}</b><select id=lang class=lang aria-label="Language"><option value=hi>हिंदी</option><option value=en>English</option></select></header>`));
+ const picker=A.querySelector('#lang');
+ picker.value=lang;
+ picker.onchange=()=>{localStorage.setItem('lang',picker.value);location.reload()};
+ const m=$('<main></main>');
+ m.append(body);
+ A.append(m);
+ if(back)A.querySelector('#bk').onclick=back;
+ if(nav){
+  const tabs=[['chats',tr('💬 चैट')],['qr',tr('📱 मेरा QR')],['me',tr('👤 प्रोफ़ाइल')]];
+  const n=$(`<nav>${tabs.map(([k,l])=>`<button data-k=${k} class="${tab==k?'on':''}">${l}</button>`).join('')}</nav>`);
+  n.onclick=e=>{if(e.target.dataset.k){tab=e.target.dataset.k;home()}};
+  A.append(n);
+ }
+ return m;
+}
+
+// ---- लॉगिन: मोबाइल नंबर → OTP → अपने अकाउंट चुनें → पासवर्ड (या रीसेट / नया अकाउंट) ----
+function auth(mode,prefillUsername='',afterAuthShop=null){
+ let phone='',proof='',accounts=[],canCreate=true,maxAcc=5,timer=null;
+ const done=async r=>{
+  T=r.token;localStorage.setItem('t',T);
+  if(afterAuthShop)hash=afterAuthShop;
+  await start();
+ };
+ const pApi=(path,method,body)=>api(path,method,{...body,phoneToken:proof}).catch(e=>{
+  if(/समय-सीमा|दोबारा शुरू|OTP दोबारा/.test(e.message)){proof='';stepPhone(e.message);}
+  throw e;
+ });
+ const frame=inner=>{
+  const wrap=$('<div></div>');
+  wrap.append(inner);
+  if(afterAuthShop){
+   const backDrop=$(`<button class="btn g">${lang==='en'?'Send file to @'+afterAuthShop+' without login':'बिना लॉगिन के @'+afterAuthShop+' को फ़ाइल भेजें'}</button>`);
+   backDrop.onclick=()=>{clearInterval(timer);openDropPage(afterAuthShop)};
+   wrap.append(backDrop);
+  }
+  shell('In Chat — '+tr('लॉगिन'),wrap,0,afterAuthShop?()=>{clearInterval(timer);openDropPage(afterAuthShop)}:null);
+ };
+
+ // 1) मोबाइल नंबर
+ const stepPhone=(msg='')=>{
+  clearInterval(timer);
+  const f=$(`<div class=card>
+   <h3 style="margin:0 0 4px">${tr('मोबाइल नंबर से लॉगिन')}</h3>
+   <div class=mu style="margin-bottom:8px">${tr('आपका नंबर सिर्फ़ पहचान के लिए है और किसी को दिखाया नहीं जाता। सबको सिर्फ़ आपका यूज़रनेम दिखता है।')}</div>
+   <input id=p type=tel inputmode=numeric autocomplete=tel-national maxlength=10 placeholder="${tr('10 अंकों का मोबाइल नंबर')}" value="${esc(phone)}">
+   <button class=btn id=go>${tr('OTP भेजें')}</button>
+   <div class=mu id=er style="color:var(--danger);margin-top:6px">${esc(msg)}</div>
+  </div>`);
+  frame(f);
+  const go=f.querySelector('#go'),er=f.querySelector('#er');
+  go.onclick=async()=>{
+   er.textContent='';
+   const v=f.querySelector('#p').value.replace(/\D/g,'');
+   if(!/^[6-9]\d{9}$/.test(v)){er.textContent=tr('सही 10 अंकों का मोबाइल नंबर डालें');return}
+   go.disabled=true;
+   try{await api('/auth/otp/send','POST',{phone:v});phone=v;stepOtp()}
+   catch(e){er.textContent=e.message;go.disabled=false}
+  };
+ };
+
+ // 2) OTP
+ const stepOtp=()=>{
+  const f=$(`<div class=card>
+   <h3 style="margin:0 0 4px">${tr('OTP डालें')}</h3>
+   <div class=mu style="margin-bottom:8px">${tr('6 अंकों का OTP आपके नंबर ••••')}${esc(phone.slice(-2))}${tr(' पर भेजा गया है।')}</div>
+   <input id=c type=text inputmode=numeric autocomplete=one-time-code maxlength=6 placeholder="------" style="letter-spacing:6px;text-align:center;font-size:20px">
+   <button class=btn id=go>${tr('सत्यापित करें')}</button>
+   <button class="btn g" id=resend disabled></button>
+   <button class="btn g" id=chg>${tr('नंबर बदलें')}</button>
+   <div class=mu id=er style="color:var(--danger);margin-top:6px"></div>
+  </div>`);
+  frame(f);
+  const er=f.querySelector('#er'),go=f.querySelector('#go'),rs=f.querySelector('#resend');
+  let left=60;
+  const tick=()=>{rs.disabled=left>0;rs.textContent=tr('दोबारा OTP भेजें')+(left>0?' ('+left+')':'');if(left>0)left--};
+  tick();timer=setInterval(tick,1000);
+  f.querySelector('#c').focus();
+  f.querySelector('#chg').onclick=()=>stepPhone();
+  rs.onclick=async()=>{try{await api('/auth/otp/send','POST',{phone});left=60;er.textContent=tr('नया OTP भेजा गया')}catch(e){er.textContent=e.message}};
+  go.onclick=async()=>{
+   er.textContent='';
+   const code=f.querySelector('#c').value.replace(/\D/g,'');
+   if(code.length!==6){er.textContent=tr('6 अंकों का OTP डालें');return}
+   go.disabled=true;
+   try{
+    const r=await api('/auth/otp/verify','POST',{phone,code});
+    clearInterval(timer);
+    proof=r.phoneToken;accounts=r.accounts;canCreate=r.canCreate;maxAcc=r.maxAccounts;
+    accounts.length?stepAccounts():stepNew();
+   }catch(e){er.textContent=e.message;go.disabled=false}
+  };
+ };
+
+ // 3) इस नंबर के अकाउंट
+ const stepAccounts=(msg='')=>{
+  const f=$(`<div class=card>
+   <h3 style="margin:0 0 4px">${tr('अपना अकाउंट चुनें')}</h3>
+   <div class=mu style="margin-bottom:8px">${tr('इस नंबर पर ये अकाउंट मिले हैं।')} (${accounts.length}/${maxAcc})</div>
+   <div id=list></div>
+   <button class="btn g" id=newacc ${canCreate?'':'disabled'}>➕ ${tr('नया अकाउंट बनाएँ')}</button>
+   <div class=mu id=er style="margin-top:6px;${msg?'':'color:var(--danger)'}">${esc(canCreate?msg:tr('इस नंबर पर अकाउंट की अधिकतम सीमा पूरी हो गई है।'))}</div>
+   <button class="btn g" id=chg>${tr('नंबर बदलें')}</button>
+  </div>`);
+  frame(f);
+  const list=f.querySelector('#list');
+  accounts.forEach(a=>{
+   const row=$(`<div class=row style="cursor:pointer"><div class=av>${ini(a.username)}</div><div style="flex:1"><b>@${esc(a.username)}</b></div><span>›</span></div>`);
+   row.onclick=()=>stepPassword(a);
+   list.append(row);
+  });
+  f.querySelector('#newacc').onclick=()=>stepNew();
+  f.querySelector('#chg').onclick=()=>{proof='';stepPhone()};
+ };
+
+ // 4) पासवर्ड से लॉगिन
+ const stepPassword=(a,msg='')=>{
+  const f=$(`<div class=card>
+   <h3 style="margin:0 0 4px">@${esc(a.username)}</h3>
+   <div class=mu style="margin-bottom:8px">${tr('अपना पासवर्ड डालें')}</div>
+   <input id=w type=password autocomplete=current-password placeholder="${tr('पासवर्ड')}">
+   <button class=btn id=go>${tr('लॉगिन')}</button>
+   <div class=mu id=er style="margin-top:6px;${msg?'':'color:var(--danger)'}">${esc(msg)}</div>
+   <button class="btn g" id=forgot>${tr('पासवर्ड भूल गए?')}</button>
+   <button class="btn g" id=back>${tr('दूसरा अकाउंट चुनें')}</button>
+  </div>`);
+  frame(f);
+  const er=f.querySelector('#er'),go=f.querySelector('#go');
+  f.querySelector('#w').focus();
+  f.querySelector('#back').onclick=()=>stepAccounts();
+  f.querySelector('#forgot').onclick=()=>stepReset(a);
+  const submit=async()=>{
+   er.style.color='var(--danger)';er.textContent='';go.disabled=true;
+   try{await done(await pApi('/auth/login','POST',{accountId:a.id,password:f.querySelector('#w').value}))}
+   catch(e){er.textContent=e.message;go.disabled=false}
+  };
+  go.onclick=submit;
+  f.querySelector('#w').onkeydown=e=>{if(e.key==='Enter')submit()};
+ };
+
+ // 5) पासवर्ड भूल गए: नया पासवर्ड ("यूनिक कोड") चुनें; OTP-सत्यापन हाल का हो तभी चलता है
+ const stepReset=(a)=>{
+  const f=$(`<div class=card>
+   <h3 style="margin:0 0 4px">${tr('नया पासवर्ड चुनें')}</h3>
+   <div class=mu style="margin-bottom:8px">@${esc(a.username)} · ${tr('कम से कम 6 अक्षर; आसान पासवर्ड (जैसे 123456) नहीं चलेंगे')}</div>
+   <input id=w type=password autocomplete=new-password placeholder="${tr('नया पासवर्ड')}">
+   <input id=w2 type=password autocomplete=new-password placeholder="${tr('नया पासवर्ड दोबारा')}">
+   <button class=btn id=go>${tr('पासवर्ड बदलें')}</button>
+   <div class=mu id=er style="color:var(--danger);margin-top:6px"></div>
+   <button class="btn g" id=back>${tr('वापस')}</button>
+  </div>`);
+  frame(f);
+  const er=f.querySelector('#er'),go=f.querySelector('#go');
+  f.querySelector('#back').onclick=()=>stepPassword(a);
+  go.onclick=async()=>{
+   er.textContent='';
+   const p1=f.querySelector('#w').value,p2=f.querySelector('#w2').value;
+   if(p1!==p2){er.textContent=tr('दोनों पासवर्ड एक जैसे नहीं हैं');return}
+   go.disabled=true;
+   try{
+    await pApi('/auth/reset','POST',{accountId:a.id,newPassword:p1});
+    a.hasPassword=true;
+    stepPassword(a,tr('पासवर्ड बदल गया। अब नए पासवर्ड से लॉगिन करें।'));
+   }catch(e){er.textContent=e.message;go.disabled=false}
+  };
+ };
+
+ // 6) नया अकाउंट: श्रेणी + यूज़रनेम + पासवर्ड
+ const stepNew=()=>{
+  const f=$(`<div class=card>
+   <h3 style="margin:0 0 4px">${tr('नया अकाउंट')}</h3>
+   <div class=mu style="margin-bottom:8px">${tr('यही नाम सबको दिखेगा। a-z, 0-9, - और _ (3 से 20 अक्षर)। हर यूज़रनेम सिर्फ़ एक व्यक्ति का होता है।')}</div>
+   <input id=u autocomplete=off autocapitalize=none spellcheck=false maxlength=20 placeholder="${tr('जैसे rahul99')}" value="${esc(getPrefUsername())}">
+   <div class=mu id=hint style="min-height:18px"></div>
+   <input id=w type=password autocomplete=new-password placeholder="${tr('पासवर्ड (यूनिक कोड)')}">
+   <input id=w2 type=password autocomplete=new-password placeholder="${tr('पासवर्ड दोबारा')}">
+   <button class=btn id=go disabled>${tr('अकाउंट बनाएँ')}</button>
+   <div class=mu id=er style="color:var(--danger);margin-top:6px"></div>
+   ${accounts.length?`<button class="btn g" id=back>${tr('वापस')}</button>`:`<button class="btn g" id=chg>${tr('नंबर बदलें')}</button>`}
+  </div>`);
+  frame(f);
+  const inp=f.querySelector('#u'),hint=f.querySelector('#hint'),go=f.querySelector('#go'),er=f.querySelector('#er');
+  f.querySelector('#back')?.addEventListener('click',()=>stepAccounts());
+  f.querySelector('#chg')?.addEventListener('click',()=>{proof='';stepPhone()});
+  let t=null,ok=false,seq=0;
+  const check=()=>{
+   ok=false;go.disabled=true;clearTimeout(t);
+   const v=inp.value.trim().toLowerCase().replace(/^@/,'');
+   if(!v){hint.textContent='';return}
+   if(!/^[a-z0-9_-]{3,20}$/.test(v)){hint.style.color='var(--danger)';hint.textContent=tr('3-20 अक्षर: a-z, 0-9, - और _');return}
+   hint.style.color='var(--mu)';hint.textContent='…';
+   const my=++seq;
+   t=setTimeout(async()=>{
+    try{
+     const r=await fetch('/username/check?u='+encodeURIComponent(v),{headers:{'x-phone-token':proof}}).then(x=>x.json());
+     if(my!==seq)return;
+     if(r.e)throw Error(r.e);
+     ok=r.available;go.disabled=!ok;
+     hint.style.color=ok?'var(--pr)':'var(--danger)';
+     hint.textContent=ok?'✓ @'+v+' '+tr('उपलब्ध है'):tr(r.reason||'यह यूज़रनेम पहले से किसी और का है');
+    }catch(e){hint.style.color='var(--danger)';hint.textContent=e.message}
+   },350);
+  };
+  inp.oninput=check;check();
+  go.onclick=async()=>{
+   er.textContent='';
+   const p1=f.querySelector('#w').value,p2=f.querySelector('#w2').value;
+   if(p1!==p2){er.textContent=tr('दोनों पासवर्ड एक जैसे नहीं हैं');return}
+   go.disabled=true;
+   try{
+    const v=inp.value.trim().toLowerCase().replace(/^@/,'');
+    setPrefUsername(v);
+    await done(await pApi('/auth/account/new','POST',{username:v,password:p1}));
+   }catch(e){er.textContent=e.message;go.disabled=false}
+  };
+ };
+ stepPhone();
+}
+
+// ---- QR Scan -> Instant Browser File Upload (No forced app download, no phone required) ----
+async function openDropPage(shopUsername){
+ await closeQrScanner();closeQrScanner=async()=>{};
+ const cleanUn=String(shopUsername||'').trim().toLowerCase().replace(/^@/,'');
+ const container=$('<div></div>');
+ const backFn=T?()=>home():null;
+ shell('@'+cleanUn+' · '+tr('प्राइवेट फ़ाइल भेजें'),container,0,backFn);
+
+ let shop;
+ try{
+  shop=await api('/user/'+encodeURIComponent(cleanUn));
+ }catch(e){
+  container.append($(`<div class=card><div style="color:var(--danger);font-weight:600">${esc(e.message)}</div><button class="btn g" id=go-home style="margin-top:10px">${tr('लॉगिन')}</button></div>`));
+  container.querySelector('#go-home').onclick=()=>T?home():auth();
+  return;
+ }
+
+ const visits=getVisits();
+ const savedPref=getPrefUsername();
+
+ // Shop info header (username-only, NO phone/gmail/name!)
+ const shopCard=$(`<div class=card>
+  <div class=row style="padding:0;border:0">
+   <div class=av>${ini(shop.username)}</div>
+   <div style="flex:1;min-width:0">
+    <b>@${esc(shop.username)}</b>
+    ${shop.about?`<div class=mu style="margin-top:4px">${esc(shop.about)}</div>`:''}
+   </div>
+  </div>
+  <div class=mu style="margin-top:8px">${tr('बिना ऐप डाउनलोड और बिना मोबाइल नंबर के तुरंत फोटो या PDF भेजें।')}</div>
+ </div>`);
+ container.append(shopCard);
+
+ // Returning visitor gentle username reminder (non-blocking, inline, dismissible)
+ if(visits>=2&&!savedPref&&!T&&sessionStorage.getItem('inchat_pref_skipped')!=='1'){
+  const prefCard=$(`<div class="card notice" id=pref-reminder>
+   <div style="font-weight:600;margin-bottom:4px">👋 ${tr('अपना पसंदीदा @username सेव करें')}</div>
+   <div class=mu style="margin-bottom:6px">${tr('वापसी पर स्वागत है! अपना @username सेव करें या ऐप पाएँ')}</div>
+   <div class=flex-gap>
+    <input id=pref-in style="flex:1;margin:0" placeholder="e.g. rahul99">
+    <button class="btn s" id=pref-save>${tr('सेव')}</button>
+    <button class="btn s g" id=pref-skip>${tr('छोड़ें')}</button>
+   </div>
+  </div>`);
+  prefCard.querySelector('#pref-save').onclick=()=>{
+   const val=prefCard.querySelector('#pref-in').value.trim().toLowerCase().replace(/^@/,'');
+   if(!/^[a-z0-9_-]{3,20}$/.test(val))return;
+   setPrefUsername(val);
+   const senderInp=container.querySelector('#drop-sender');
+   if(senderInp&&!senderInp.value)senderInp.value=val;
+   prefCard.remove();
+  };
+  prefCard.querySelector('#pref-skip').onclick=()=>{
+   sessionStorage.setItem('inchat_pref_skipped','1');
+   prefCard.remove();
+  };
+  container.append(prefCard);
+ }
+
+ // Instant upload form (always visible & usable immediately)
+ const formCard=$(`<div class=card id=upload-card>
+  <div class=dropzone id=dz>
+   <div style="font-size:28px;margin-bottom:4px">📄</div>
+   <div style="font-weight:600">${tr('फ़ोटो या PDF यहाँ चुनें / खींचें')}</div>
+   <div class=mu style="margin-top:4px">${tr('अधिकतम 25 MB · JPG, PNG, WebP, PDF')}</div>
+   <input id=drop-file type=file accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" hidden>
+  </div>
+  <div id=file-preview style="display:none;margin-top:10px;text-align:center"></div>
+  <input id=drop-sender value="${esc(me?.username||savedPref||'')}" placeholder="${tr('आपका यूज़रनेम (वैकल्पिक — खाली छोड़ने पर गुमनाम रहेगा)')}" style="margin-top:10px">
+  <input id=drop-note placeholder="${tr('प्रिंट नोट (वैकल्पिक: जैसे 2 कॉपी, कलर, A4)')}">
+  <div class=mu style="margin-top:6px;font-weight:600">${tr('प्राइवेसी ऑटो-डिलीट समय:')} <span style="font-weight:400">(${tr('अधिकतम 1 घंटा')})</span></div>
+  <div class=pill-row id=exp-pills>
+   <button type=button class=pill data-v=15>${tr('15 मिनट')}</button>
+   <button type=button class="pill on" data-v=60>${tr('1 घंटा')}</button>
+   <button type=button class=pill data-v=once>${tr('प्रिंट के बाद तुरंत डिलीट')}</button>
+  </div>
+  <div id=up-prog-wrap style="display:none">
+   <div class=prog><div id=up-bar></div></div>
+   <div class=mu id=up-status></div>
+  </div>
+  <div class=mu id=up-err style="color:var(--danger);margin-top:6px" role=status></div>
+  <button class=btn id=up-send>${tr('प्राइवेट तरीके से भेजें')}</button>
+  ${!T?`<div class=c style="margin-top:10px"><button class="btn s g" id=open-chat-auth>${tr('यूज़रनेम चैट व लॉगिन')}</button></div>`:
+   (me.id!==shop.id?`<button class="btn g" id=switch-chat>${tr('💬 @'+shop.username+' से प्राइवेट चैट खोलें')}</button>`:'')}
+ </div>`);
+ container.append(formCard);
+
+ // Result + post-upload soft prompt area
+ const resultArea=$('<div id=drop-result></div>');
+ container.append(resultArea);
+
+ let selectedFile=null;
+ let expiryVal='60';
+ const dz=formCard.querySelector('#dz');
+ const fileInput=formCard.querySelector('#drop-file');
+ const preview=formCard.querySelector('#file-preview');
+ const errEl=formCard.querySelector('#up-err');
+ const sendBtn=formCard.querySelector('#up-send');
+ const progWrap=formCard.querySelector('#up-prog-wrap');
+ const progBar=formCard.querySelector('#up-bar');
+ const progStatus=formCard.querySelector('#up-status');
+
+ const chooseFile=file=>{
+  errEl.textContent='';
+  if(!file)return;
+  const okTypes=['image/jpeg','image/png','image/webp','application/pdf'];
+  if(!okTypes.includes(file.type)&&!/\.pdf$/i.test(file.name)){
+   errEl.textContent=tr('केवल फोटो (JPG, PNG, WebP) या PDF फ़ाइल स्वीकार है');
+   selectedFile=null;preview.style.display='none';return;
+  }
+  if(file.size>25*1024*1024){
+   errEl.textContent=tr('फ़ाइल 25 MB से कम होनी चाहिए');
+   selectedFile=null;preview.style.display='none';return;
+  }
+  selectedFile=file;
+  preview.style.display='block';
+  preview.innerHTML='';
+  if(file.type.startsWith('image/')){
+   const img=$('<img class=drop-preview>');
+   img.src=URL.createObjectURL(file);
+   preview.append(img);
+  }
+  preview.append($(`<div class=mu><b>${esc(file.name)}</b> · ${fmtSize(file.size)}</div>`));
+ };
+
+ dz.onclick=()=>fileInput.click();
+ fileInput.onchange=e=>chooseFile(e.target.files[0]);
+ dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
+ dz.ondragleave=()=>dz.classList.remove('drag');
+ dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');chooseFile(e.dataTransfer.files[0])};
+
+ formCard.querySelector('#exp-pills').onclick=e=>{
+  const v=e.target.dataset?.v;if(!v)return;
+  expiryVal=v;
+  formCard.querySelectorAll('#exp-pills .pill').forEach(p=>p.classList.toggle('on',p.dataset.v===v));
+ };
+
+ const authBtn=formCard.querySelector('#open-chat-auth');
+ if(authBtn)authBtn.onclick=()=>auth('signup',formCard.querySelector('#drop-sender').value.trim(),shop.username);
+ const switchChatBtn=formCard.querySelector('#switch-chat');
+ if(switchChatBtn)switchChatBtn.onclick=()=>openChat(shop);
+
+ sendBtn.onclick=()=>{
+  errEl.textContent='';
+  if(!selectedFile){errEl.textContent=tr('कृपया पहले फोटो या PDF चुनें');return}
+  const senderText=formCard.querySelector('#drop-sender').value.trim().toLowerCase().replace(/^@/,'');
+  if(senderText&&/^[a-z0-9_-]{3,20}$/.test(senderText))setPrefUsername(senderText);
+
+  const fd=new FormData();
+  fd.append('file',selectedFile);
+  fd.append('expiry',expiryVal);
+  if(senderText)fd.append('senderLabel',senderText);
+  const noteVal=formCard.querySelector('#drop-note').value.trim();
+  if(noteVal)fd.append('note',noteVal);
+
+  sendBtn.disabled=true;
+  progWrap.style.display='block';
+  progBar.style.width='0%';
+  progStatus.textContent=tr('अपलोड हो रहा है…');
+
+  const xhr=new XMLHttpRequest();
+  xhr.open('POST','/drop/'+encodeURIComponent(shop.username));
+  if(T)xhr.setRequestHeader('Authorization','Bearer '+T);
+  xhr.upload.onprogress=ev=>{
+   if(ev.lengthComputable){
+    const pct=Math.round((ev.loaded/ev.total)*100);
+    progBar.style.width=pct+'%';
+    progStatus.textContent=`${tr('अपलोड हो रहा है…')} ${pct}%`;
+   }
+  };
+  xhr.onload=()=>{
+   sendBtn.disabled=false;
+   let res={};
+   try{res=JSON.parse(xhr.responseText||'{}')}catch{}
+   if(xhr.status>=200&&xhr.status<300){
+    progWrap.style.display='none';
+    const nextUploads=getUploadCount()+1;
+    localStorage.setItem('inchat_uploads',String(nextUploads));
+    formCard.style.display='none';
+    renderDropSuccess(res,shop,nextUploads);
+   }else{
+    progWrap.style.display='none';
+    errEl.textContent=tr(res.e||'अपलोड नहीं हुआ');
+   }
+  };
+  xhr.onerror=()=>{
+   sendBtn.disabled=false;
+   progWrap.style.display='none';
+   errEl.textContent=tr('अपलोड नहीं हुआ');
+  };
+  xhr.send(fd);
+ };
+
+ function renderDropSuccess(res,shopInfo,uploadTotal){
+  resultArea.innerHTML='';
+  const expText=res.deleteAfterDownload
+   ?tr('प्रिंट के बाद अपने-आप हट जाएगी')
+   :fmtLeft(res.expiresAt);
+
+  const okCard=$(`<div class="card soft">
+   <div style="font-size:16px;font-weight:700;color:var(--pr)">✓ ${tr('फ़ाइल सुरक्षित रूप से पहुँच गई!')}</div>
+   <div style="margin-top:6px"><b>${esc(res.fileName)}</b> (${fmtSize(res.sizeBytes)})</div>
+   <div class=mu style="margin-top:4px">${tr('ड्रॉप कोड: ')}<b>${esc(res.code)}</b> · @${esc(res.senderLabel)} → @${esc(shopInfo.username)}</div>
+   <div class=mu id=exp-info style="margin-top:4px">⏱ ${esc(expText)}</div>
+   <div class=flex-gap style="margin-top:10px">
+    <button class="btn s d" id=del-now>🗑 ${tr('अभी हटाएँ (Delete Now)')}</button>
+    <button class="btn s g" id=send-more>📤 ${tr('एक और फ़ाइल भेजें')}</button>
+   </div>
+  </div>`);
+
+  okCard.querySelector('#del-now').onclick=async()=>{
+   try{
+    await fetch('/drop/'+encodeURIComponent(res.code)+'?token='+encodeURIComponent(res.deleteToken),{method:'DELETE'});
+    okCard.querySelector('#exp-info').textContent='✓ '+tr('हटाई जा चुकी है');
+    okCard.querySelector('#del-now').remove();
+   }catch(e){alert(e.message)}
+  };
+  okCard.querySelector('#send-more').onclick=()=>{
+   selectedFile=null;
+   fileInput.value='';
+   preview.style.display='none';
+   formCard.style.display='block';
+   resultArea.innerHTML='';
+  };
+  resultArea.append(okCard);
+
+  // Core Requirement 2: Soft, Gradual, Dismissible App Download Prompt (ONLY after upload succeeds!)
+  if(!isNeverAsk()&&!T){
+   const isReturning=visits>=2||uploadTotal>=2;
+   const appCard=$(`<div class=card id=soft-app-banner>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+     <div style="font-weight:700">${tr(isReturning?'वापसी पर स्वागत है! अपना @username सेव करें या ऐप पाएँ':'अगली बार और तेज़ भेजें? In Chat ऐप आज़माएँ')}</div>
+     <button id=dismiss-x style="border:0;background:none;color:var(--mu);font-size:16px;cursor:pointer" aria-label="Close">✕</button>
+    </div>
+    <div class=mu style="margin-top:4px">${tr('बिना फ़ोन नंबर के तेज़ रिपीट सेंडिंग और सिर्फ़ यूज़रनेम वाली प्राइवेट चैट पाएँ।')}</div>
+    ${isReturning&&!getPrefUsername()?`<div class=flex-gap style="margin-top:8px">
+      <input id=save-un-input style="flex:1;margin:0" placeholder="e.g. rahul99">
+      <button class="btn s g" id=save-un-btn>${tr('सेव')}</button>
+     </div>`:''}
+    <div id=install-hint class=mu style="display:none;margin-top:8px;padding:8px;border-radius:8px;background:var(--soft)"></div>
+    <div class=flex-gap style="margin-top:10px">
+     <button class="btn s" id=get-app>📲 ${tr('ऐप इंस्टॉल / डाउनलोड करें')}</button>
+     <button class="btn s g" id=open-un-chat>💬 ${tr('यूज़रनेम प्राइवेट चैट खोलें')}</button>
+     <button class="btn s g" id=skip-later style="border-color:var(--bd);color:var(--mu)">${tr('अभी छोड़ें / बाद में')}</button>
+     ${isReturning?`<button class="btn s g" id=never-ask style="border-color:transparent;color:var(--mu)">${tr('दोबारा न पूछें')}</button>`:''}
+    </div>
+   </div>`);
+
+   const dismiss=()=>appCard.remove();
+   appCard.querySelector('#dismiss-x').onclick=dismiss;
+   appCard.querySelector('#skip-later').onclick=dismiss;
+   const neverBtn=appCard.querySelector('#never-ask');
+   if(neverBtn)neverBtn.onclick=()=>{localStorage.setItem('inchat_never_ask','1');dismiss()};
+
+   const saveUnBtn=appCard.querySelector('#save-un-btn');
+   if(saveUnBtn)saveUnBtn.onclick=()=>{
+    const v=appCard.querySelector('#save-un-input').value.trim().toLowerCase().replace(/^@/,'');
+    if(/^[a-z0-9_-]{3,20}$/.test(v)){
+     setPrefUsername(v);
+     saveUnBtn.textContent='✓';
+    }
+   };
+
+   appCard.querySelector('#get-app').onclick=async()=>{
+    if(deferredInstallPrompt){
+     deferredInstallPrompt.prompt();
+     await deferredInstallPrompt.userChoice;
+     deferredInstallPrompt=null;
+    }else{
+     const hint=appCard.querySelector('#install-hint');
+     hint.style.display='block';
+     hint.textContent=tr('ब्राउज़र के मेनू से "Add to Home Screen" या "Install App" चुनें। कोई फ़ोन नंबर या ईमेल जरूरी नहीं!');
+    }
+   };
+
+   appCard.querySelector('#open-un-chat').onclick=()=>{
+    auth('signup',getPrefUsername()||res.senderLabel,shopInfo.username);
+   };
+   resultArea.append(appCard);
+  }
+ }
+}
+
+async function start(){
+ try{me=await api('/me')}catch{
+  T=null;localStorage.removeItem('t');
+  if(hash){const h=hash;hash='';history.replaceState(null,'','/');return openDropPage(h)}
+  return auth();
+ }
+ sock?.disconnect();
+ sock=io({auth:{token:T}});
+ sock.on('msg',m=>{onMsg?onMsg(m):tab=='chats'&&!cur&&home()});
+ sock.on('drop',d=>{onDropEvent?onDropEvent():tab=='chats'&&!cur&&home()});
+ sock.on('drop_deleted',()=>{onDropEvent&&onDropEvent()});
+ sock.on('typing',id=>onTyp&&onTyp(id));
+ sock.on('action_error',message=>alert(tr(message)));
+
+ if(hash&&hash!==me.username){
+  const h=hash;hash='';history.replaceState(null,'','/');
+  try{
+   await api('/user/'+encodeURIComponent(h));
+   return openDropPage(h);
+  }catch{}
+ }
+ home();
+}
+
+async function home(){
+ await closeQrScanner();closeQrScanner=async()=>{};
+ cur=null;onMsg=onTyp=onDropEvent=null;
+ await ({chats:tChats,qr:tQr,me:tMe})[tab]();
+}
+
+async function tChats(){
+ const w=$('<div></div>');
+ shell('💬 चैट',w,1);
+
+ {
+  const dropBox=$(`<div class=card><div style="display:flex;justify-content:space-between;align-items:center"><b>${tr('📥 QR फ़ाइल इनबॉक्स')}</b><span class=mu id=drop-cnt></span></div><div id=drop-list style="margin-top:6px"></div></div>`);
+  w.append(dropBox);
+  const loadDrops=async()=>{
+   try{
+    const drops=await api('/drops');
+    const list=dropBox.querySelector('#drop-list');
+    dropBox.querySelector('#drop-cnt').textContent=drops.length?String(drops.length):'';
+    list.innerHTML='';
+    if(!drops.length){list.innerHTML=`<div class=mu>${tr('अभी कोई QR फ़ाइल नहीं आई है।')}</div>`;return}
+    drops.forEach(d=>{
+     const isPdf=d.mimeType==='application/pdf';
+     const icon=isPdf?'📄':'🖼️';
+     const expText=d.deleteAfterDownload?tr('एक बार प्रिंट होने पर अपने-आप डिलीट होगी'):fmtLeft(d.expiresAt);
+     const row=$(`<div class=row style="flex-direction:column;align-items:stretch;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+       <div><b>@${esc(d.senderLabel)}</b> · <span class=mu>${esc(d.code)}</span></div>
+       <div class=mu>⏱ ${esc(expText)}</div>
+      </div>
+      <div>${icon} <b>${esc(d.fileName)}</b> <span class=mu>(${fmtSize(d.sizeBytes)})</span></div>
+      ${d.note?`<div class=mu>📝 ${esc(d.note)}</div>`:''}
+      <div class=flex-gap>
+       <button class="btn s g" data-act=view>👁 ${tr('देखें')}</button>
+       <button class="btn s" data-act=print>🖨 ${tr('प्रिंट करें')}</button>
+       <button class="btn s d" data-act=del>🗑 ${tr('हटाएँ')}</button>
+      </div>
+     </div>`);
+     const fetchBlob=async mode=>{
+      const q=mode==='print'?'?print=1':mode==='dl'?'?download=1':'';
+      const r=await fetch(`/drop-file/${encodeURIComponent(d.code)}${q}`,{headers:{Authorization:'Bearer '+T}});
+      if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(tr(j.e||'गड़बड़ हुई'))}
+      return await r.blob();
+     };
+     const markPrinted=async()=>{
+      const res=await api(`/drop/${encodeURIComponent(d.code)}/printed`,'POST');
+      if(res.deleted)setTimeout(loadDrops,300);
+     };
+     const delDrop=async()=>{await api('/drop/'+encodeURIComponent(d.code),'DELETE');loadDrops()};
+     const openViewer=blob=>openFileViewer({
+      fileName:d.fileName,
+      subtitle:'@'+d.senderLabel+' · '+d.code,
+      note:d.note,
+      expiryText:expText,
+      isPdf,
+      blob,
+      fetchBlob:()=>fetchBlob('view'),
+      onPrinted:markPrinted,
+      onDelete:delDrop
+     });
+     row.querySelector('[data-act=view]').onclick=async()=>{
+      try{await openViewer()}catch(e){alert(e.message);loadDrops()}
+     };
+     const prBtn=row.querySelector('[data-act=print]');
+     prBtn.onclick=async()=>{
+      const oldTxt=prBtn.textContent;
+      prBtn.disabled=true;prBtn.textContent=tr('प्रिंट तैयार हो रहा है…');
+      try{
+       const blob=await fetchBlob('print');
+       await printBlobDirect(blob,{isPdf,onFallback:b=>openViewer(b)});
+       if(d.deleteAfterDownload)setTimeout(loadDrops,400);
+      }catch(e){alert(e.message);loadDrops()}
+      finally{prBtn.disabled=false;prBtn.textContent=oldTxt}
+     };
+     row.querySelector('[data-act=del]').onclick=async()=>{
+      try{await delDrop()}catch(e){alert(e.message)}
+     };
+     list.append(row);
+    });
+   }catch{}
+  };
+  onDropEvent=loadDrops;
+  await loadDrops();
+ }
+
+ {
+  const s=$(`<div class=card>
+   <input id=q autocapitalize=none placeholder="${tr('यूज़रनेम (जिससे चैट या फ़ाइल शेयर करनी है)')}">
+   <div class=flex-gap>
+    <button class="btn g" style="flex:1" id=open-shop>${tr('चैट खोलें')}</button>
+    <button class="btn g" style="flex:1" id=open-drop>${tr('तुरंत फ़ाइल भेजें')}</button>
+   </div>
+   <button class=btn id=scan>${tr('📷 QR कोड स्कैन करें')}</button>
+   <div id=qr-reader class=qr-reader style="display:none;margin-top:8px"></div>
+   <div id=qr-status class=mu role=status style="margin-top:6px"></div>
+  </div>`);
+  const reader=s.querySelector('#qr-reader'),status=s.querySelector('#qr-status'),scan=s.querySelector('#scan');
+  let scanner=null,scanning=false,busy=false;
+  const stopScanner=async()=>{if(!scanner)return;if(scanning){await scanner.stop();scanning=false}await scanner.clear();scanner=null;reader.style.display='none';scan.textContent=tr('📷 QR कोड स्कैन करें')};
+  closeQrScanner=stopScanner;
+  const targetUn=()=>s.querySelector('#q').value.trim().toLowerCase().replace(/^@/,'');
+  s.querySelector('#open-shop').onclick=async()=>{
+   try{
+    await stopScanner();
+    const person=await api('/user/'+encodeURIComponent(targetUn()));
+    if(person.id===me.id)throw Error(tr('यह आपका ही यूज़रनेम है'));
+    openChat(person);
+   }catch(e){status.textContent=e.message}
+  };
+  s.querySelector('#open-drop').onclick=async()=>{
+   const un=targetUn();
+   if(!un){status.textContent=tr('यूज़रनेम डालें');return}
+   await stopScanner();openDropPage(un);
+  };
+  scan.onclick=async()=>{
+   if(scanner){try{await stopScanner();status.textContent=tr('स्कैन बंद किया गया')}catch(e){status.textContent=tr('कैमरा बंद नहीं हुआ: ')+e.message}return}
+   reader.style.display='block';status.textContent=tr('कैमरा शुरू हो रहा है…');
+   try{
+    scanner=new Html5Qrcode(reader.id);
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},async decoded=>{
+     if(busy)return;busy=true;
+     try{
+      const link=new URL(decoded),pm=link.pathname.match(/^\/s\/([A-Za-z0-9_-]{3,20})\/?$/),username=(pm?pm[1]:link.hash.slice(1)).toLowerCase();
+      if(link.origin!==location.origin||!/^[a-z0-9_-]{3,20}$/.test(username))throw Error(tr('यह In Chat का मान्य QR कोड नहीं है'));
+      status.textContent=tr('यूज़र ढूँढ रहे हैं…');
+      const shop=await api('/user/'+encodeURIComponent(username));
+      await stopScanner();
+      openDropPage(shop.username);
+     }catch(e){status.textContent=e.message;busy=false}
+    },()=>{});
+    scanning=true;scan.textContent=tr('स्कैन बंद करें');status.textContent=tr('किसी का QR कोड कैमरे के सामने रखें।');
+   }catch(e){
+    status.textContent=tr('कैमरा शुरू नहीं हुआ: ')+e.message;
+    if(scanner){try{await scanner.clear()}catch{}}
+    scanner=null;reader.replaceChildren();reader.style.display='none';
+   }
+  };
+  A.querySelector('nav').onclick=async e=>{if(e.target.dataset.k){try{await stopScanner()}catch(x){status.textContent=tr('कैमरा बंद नहीं हुआ: ')+x.message;return}tab=e.target.dataset.k;home()}};
+  w.append(s);
+ }
+
+ const l=await api('/chats');
+ if(!l.length)w.append($(`<div class="card c mu">${tr('अभी कोई चैट नहीं।')}</div>`));
+ l.forEach(c=>{
+  const r=$(`<div class=row style="cursor:pointer"><div class=av>${ini(c.username)}</div><div style="flex:1;min-width:0"><b>@${esc(c.username)}</b><div class=mu>${esc(c.last)}</div></div>${c.unread?`<div class=av style="width:22px;height:22px;font-size:12px">${c.unread}</div>`:''}</div>`);
+  r.onclick=()=>openChat(c);
+  w.append(r);
+ });
+}
+
+async function openChat(o){
+ cur=o;
+ const box=$('<div class=msgs></div>');
+ const main=shell('@'+o.username,box,0,()=>home());
+ const typ=$('<div class=mu style="height:16px;padding:0 10px"></div>');
+ const dbBtn=$(`<button class="btn s g" style="width:100%;margin-bottom:6px">📄 ${tr('फ़ाइल भेजें')}</button>`);
+ dbBtn.onclick=()=>openDropPage(o.username);
+ main.prepend(dbBtn);
+
+ const quick=['नमस्ते','ठीक है 👍','धन्यवाद 🙏'].map(tr);
+ const q=$(`<div class=chips>${quick.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`);
+ const expBar=$(`<div style="display:flex;gap:6px;align-items:center;padding:4px 10px;background:var(--card);border-top:1px solid var(--bd)">
+  <span class=mu>${tr('फ़ाइल अपने-आप डिलीट (अधिकतम 1 घंटा):')}</span>
+  <select id=chat-exp style="width:auto;padding:3px 6px;margin:0;font-size:12px">
+   <option value="15">${tr('15 मिनट')}</option>
+   <option value="60" selected>${tr('1 घंटा')}</option>
+  </select>
+ </div>`);
+ const bar=$(`<div class=bar><button id=at title="Attach">📎</button><input id=t placeholder="${tr('संदेश लिखें')}"><button id=sd title="Send">➤</button><input id=fl type=file hidden></div>`);
+ A.append(q,expBar,bar);
+
+ // ब्लॉक / अनब्लॉक
+ let iBlocked=false;
+ const blockBtn=$(`<button class="btn s g" style="width:100%;margin-bottom:6px"></button>`);
+ const blockNote=$(`<div class="card c mu" style="display:none">${tr('आपने इस यूज़र को ब्लॉक किया है। संदेश और फ़ाइल भेजने के लिए पहले अनब्लॉक करें।')}</div>`);
+ const applyBlock=()=>{
+  blockBtn.textContent=(iBlocked?'✅ '+tr('अनब्लॉक करें'):'🚫 '+tr('ब्लॉक करें'));
+  blockNote.style.display=iBlocked?'block':'none';
+  bar.style.opacity=iBlocked?.5:1;
+  bar.querySelectorAll('input,button').forEach(x=>x.disabled=iBlocked);
+  q.style.display=iBlocked?'none':'';
+ };
+ try{iBlocked=(await api('/blocks')).some(x=>x.id===o.id)}catch{}
+ blockBtn.onclick=async()=>{
+  try{
+   if(!iBlocked&&!confirm(tr('इस यूज़र को ब्लॉक करें? वह आपको संदेश या फ़ाइल नहीं भेज पाएगा।')))return;
+   await api('/block/'+o.id,iBlocked?'DELETE':'POST');
+   iBlocked=!iBlocked;applyBlock();
+  }catch(e){alert(e.message)}
+ };
+ main.prepend(blockNote);main.prepend(blockBtn);
+ applyBlock();
+
+ const send=x=>sock.emit('send',{other:o.id,...x});
+ q.onclick=e=>e.target.tagName=='SPAN'&&send({text:e.target.textContent});
+ const t=bar.querySelector('#t'),go=()=>{if(t.value.trim()){send({text:t.value.trim()});t.value=''}};
+ bar.querySelector('#sd').onclick=go;t.onkeydown=e=>e.key=='Enter'&&go();t.oninput=()=>sock.emit('typing',o.id);
+ bar.querySelector('#at').onclick=()=>bar.querySelector('#fl').click();
+ bar.querySelector('#fl').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+   const expMins=expBar.querySelector('#chat-exp').value;
+   const u=await upload(file,expMins);
+   send({text:file.name,file:u.url,kind:u.kind,expiresAt:u.expiresAt});
+   e.target.value='';
+  }catch(x){alert(x.message)}
+ };
+
+ const draw=m=>{
+  const mine=m.sender==me.id;
+  const expired=m.kind==='expired'||m.deleted_at;
+  const isPrintable=!expired&&m.file&&(m.kind=='image'||m.kind=='application');
+  const isPdf=m.kind=='application'||/\.pdf$/i.test(m.text||'');
+  const att=expired?'':(m.file?(m.kind=='image'?`<img src="${esc(m.file)}" style="cursor:pointer" data-act=view>`:m.kind=='video'?`<video src="${esc(m.file)}" controls style="max-width:100%"></video>`:m.kind=='audio'?`<audio src="${esc(m.file)}" controls></audio>`:`<div class=att-pdf>📄 <span>${esc(m.text)}</span></div>`):'');
+  const actHtml=isPrintable?`<div class=att-actions><button class="btn s g" data-act=view>👁 ${tr('देखें')}</button><button class="btn s" data-act=print>🖨 ${tr('प्रिंट')}</button></div>`:'';
+  const expBadge=m.expires_at&&!expired?` · ⏱ ${fmtLeft(m.expires_at)}`:'';
+  const bodyText=expired?`<i>[${esc(m.text)} — ${tr('समय समाप्त')}]</i>`:(m.file&&m.kind!='image'&&m.kind!='video'&&m.kind!='audio'?'':esc(m.text));
+  const e=$(`<div class="m ${mine?'me':''}" data-mid="${m.id}">${att}${actHtml}${bodyText}<div class=mu style="text-align:right">${tm(m.ts)}${esc(expBadge)}${mine?' ✓✓':''}</div></div>`);
+  if(isPrintable){
+   const fetchChatBlob=async()=>{
+    const r=await fetch(m.file,{headers:{Authorization:'Bearer '+T}});
+    if(!r.ok)throw Error(tr('समय समाप्त'));
+    return await r.blob();
+   };
+   const openChatViewer=blob=>openFileViewer({
+    fileName:m.text||(isPdf?'document.pdf':'image'),
+    subtitle:'@'+o.username,
+    expiryText:m.expires_at?fmtLeft(m.expires_at):'',
+    isPdf,
+    blob,
+    fetchBlob:fetchChatBlob
+   });
+   e.querySelectorAll('[data-act=view]').forEach(el=>el.onclick=async()=>{
+    try{await openChatViewer()}catch(err){alert(err.message)}
+   });
+   const pBtn=e.querySelector('[data-act=print]');
+   pBtn.onclick=async()=>{
+    const old=pBtn.textContent;pBtn.disabled=true;pBtn.textContent=tr('प्रिंट तैयार हो रहा है…');
+    try{
+     const blob=await fetchChatBlob();
+     await printBlobDirect(blob,{isPdf,onFallback:b=>openChatViewer(b)});
+    }catch(err){alert(err.message)}
+    finally{pBtn.disabled=false;pBtn.textContent=old}
+   };
+  }
+  box.append(e);main.scrollTop=main.scrollHeight;
+ };
+
+ (await api('/messages/'+o.id)).forEach(draw);
+ A.querySelector('main').after(typ);
+ onMsg=m=>{if(m.shop==o.id||m.cust==o.id)draw(m)};
+ sock.off('msg_expired');
+ sock.on('msg_expired',ev=>{
+  const node=box.querySelector(`[data-mid="${ev.id}"]`);
+  if(node)node.innerHTML=`<i>[${tr('समय समाप्त')}]</i>`;
+ });
+ let tt;
+ onTyp=id=>{if(id==o.id){typ.textContent=tr('टाइप कर रहे हैं…');clearTimeout(tt);tt=setTimeout(()=>typ.textContent='',1500)}};
+}
+
+async function tQr(){
+ const w=$('<div></div>');shell('📱 मेरा QR',w,1);
+ const link=location.origin+'/s/'+me.username;
+ const c=$(`<div class="card c">
+  <h3 style="margin:0 0 4px">@${esc(me.username)}</h3>
+  <img class=qr src="/qr/${esc(me.username)}.png" width=200 alt="QR">
+  <div class=mu style="margin:8px 0">${tr('यह QR किसी को दिखाएँ या प्रिंट करके लगाएँ — स्कैन करने वाला बिना ऐप के आपको फ़ोटो/PDF भेज सकता है')}</div>
+  <button class=btn id=pr>${tr('🖨 QR प्रिंट करें')}</button>
+  <button class="btn g" id=cp>${tr('लिंक कॉपी करें')}</button>
+  <button class="btn g" id=preview-drop>${tr('QR ड्रॉप पेज टेस्ट करें')}</button>
+ </div>`);
+ c.querySelector('#pr').onclick=()=>print();
+ c.querySelector('#cp').onclick=()=>{navigator.clipboard?.writeText(link);c.querySelector('#cp').textContent=tr('कॉपी हो गया!')};
+ c.querySelector('#preview-drop').onclick=()=>openDropPage(me.username);
+ w.append(c);
+}
+
+function tMe(){
+ const w=$(`<div>
+  <div class=card>
+   <div class=row style="border:0;padding-top:0">
+    <div class=av>${ini(me.username)}</div>
+    <div><b>@${esc(me.username)}</b><div class=mu>${tr('सिर्फ़ यूज़रनेम दिखता है · कोई फ़ोन नंबर या ईमेल सार्वजनिक नहीं होता')}</div></div>
+   </div>
+   <div class=flex-gap style="margin:6px 0">
+    <input id=about-in value="${esc(me.about||'')}" maxlength=120 placeholder="${tr('बायो / जानकारी (वैकल्पिक)')}" style="flex:1;margin:0">
+    <button class="btn s g" id=about-save>${tr('बायो सेव करें')}</button>
+   </div>
+   <button class="btn g" id=lo>${tr('लॉग आउट')}</button>
+  </div>
+ </div>`);
+ shell('👤 प्रोफ़ाइल',w,1);
+
+ w.querySelector('#about-save').onclick=async()=>{
+  try{
+   await api('/me/about','PATCH',{about:w.querySelector('#about-in').value});
+   w.querySelector('#about-save').textContent='✓';
+  }catch(e){alert(e.message)}
+ };
+
+ const nameCard=$(`<div class=card>
+  <b>${tr('यूज़रनेम बदलें')}</b>
+  <div class=mu style="margin:4px 0">${tr('यूज़रनेम महीने में एक बार ही बदला जा सकता है')}</div>
+  <div class=flex-gap><input id=new-un maxlength=20 autocapitalize=none placeholder="${tr('जैसे rahul99')}" style="flex:1;margin:0"><button class="btn s g" id=save-un>${tr('सेव')}</button></div>
+  <div class=mu id=un-msg style="margin-top:6px"></div>
+ </div>`);
+ w.append(nameCard);
+ nameCard.querySelector('#save-un').onclick=async()=>{
+  const msg=nameCard.querySelector('#un-msg');
+  try{
+   const r=await api('/me/username','POST',{username:nameCard.querySelector('#new-un').value});
+   setPrefUsername(r.username);await start();
+  }catch(e){msg.style.color='var(--danger)';msg.textContent=e.message}
+ };
+ const blockCard=$(`<div class=card><b>${tr('ब्लॉक किए गए यूज़र')}</b><div id=bl class=mu style="margin-top:6px"></div></div>`);
+ w.append(blockCard);
+ const loadBlocks=async()=>{
+  const l=await api('/blocks'),box=blockCard.querySelector('#bl');
+  box.innerHTML='';
+  if(!l.length){box.textContent=tr('कोई यूज़र ब्लॉक नहीं है');return}
+  l.forEach(u=>{
+   const row=$(`<div class=row><div class=av>${ini(u.username)}</div><div style="flex:1"><b>@${esc(u.username)}</b></div><button class="btn s g">${tr('अनब्लॉक करें')}</button></div>`);
+   row.querySelector('button').onclick=async()=>{try{await api('/block/'+u.id,'DELETE');loadBlocks()}catch(e){alert(e.message)}};
+   box.append(row);
+  });
+ };
+ loadBlocks().catch(()=>{});
+ w.querySelector('#lo').onclick=()=>{localStorage.removeItem('t');T=null;me=null;sock?.disconnect();auth()};
+}
+
+if(T){start()}else if(hash){const h=hash;hash='';history.replaceState(null,'','/');openDropPage(h)}else{auth()}
+</script></body></html>
